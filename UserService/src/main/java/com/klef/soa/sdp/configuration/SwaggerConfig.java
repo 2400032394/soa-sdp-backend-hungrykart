@@ -1,4 +1,4 @@
-package com.klef.soa.sdp.security;
+package com.klef.soa.sdp.configuration;
 
 import org.springframework.context.annotation.Configuration;
 
@@ -16,6 +16,6 @@ import io.swagger.v3.oas.annotations.security.SecurityScheme;
 		bearerFormat = "JWT",
 		in = SecuritySchemeIn.HEADER
 )
-public class OpenApiConfig {
+public class SwaggerConfig {
 
 }

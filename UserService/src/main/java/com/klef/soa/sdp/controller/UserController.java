@@ -32,18 +32,24 @@ public class UserController {
 
 		User savedUser = userService.addUser(user);
 
-		return new ResponseEntity<>(savedUser, HttpStatus.CREATED);
+		return new ResponseEntity<>(
+				savedUser,
+				HttpStatus.CREATED);
 	}
 
 	@PostMapping("/login")
-	public ResponseEntity<String> loginUser(@RequestBody User user) {
+	public ResponseEntity<String> loginUser(
+			@RequestBody User user) {
 
 		String token = userService.loginUser(
 				user.getEmail(),
 				user.getPassword());
 
 		if (token != null) {
-			return new ResponseEntity<>(token, HttpStatus.OK);
+
+			return new ResponseEntity<>(
+					token,
+					HttpStatus.OK);
 		}
 
 		return new ResponseEntity<>(
@@ -60,15 +66,20 @@ public class UserController {
 	}
 
 	@GetMapping("/display/{id}")
-	public ResponseEntity<User> getUserById(@PathVariable Long id) {
+	public ResponseEntity<User> getUserById(
+			@PathVariable Long id) {
 
 		User user = userService.getUserById(id);
 
 		if (user != null) {
-			return new ResponseEntity<>(user, HttpStatus.OK);
+
+			return new ResponseEntity<>(
+					user,
+					HttpStatus.OK);
 		}
 
-		return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+		return new ResponseEntity<>(
+				HttpStatus.NOT_FOUND);
 	}
 
 	@PutMapping("/update/{id}")
@@ -76,19 +87,26 @@ public class UserController {
 			@PathVariable Long id,
 			@RequestBody User user) {
 
-		User updatedUser = userService.updateUser(id, user);
+		User updatedUser =
+				userService.updateUser(id, user);
 
 		if (updatedUser != null) {
-			return new ResponseEntity<>(updatedUser, HttpStatus.OK);
+
+			return new ResponseEntity<>(
+					updatedUser,
+					HttpStatus.OK);
 		}
 
-		return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+		return new ResponseEntity<>(
+				HttpStatus.NOT_FOUND);
 	}
 
 	@DeleteMapping("/delete/{id}")
-	public ResponseEntity<String> deleteUser(@PathVariable Long id) {
+	public ResponseEntity<String> deleteUser(
+			@PathVariable Long id) {
 
-		User existingUser = userService.getUserById(id);
+		User existingUser =
+				userService.getUserById(id);
 
 		if (existingUser != null) {
 

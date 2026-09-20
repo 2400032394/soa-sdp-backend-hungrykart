@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.klef.soa.sdp.entity.Role;
 import com.klef.soa.sdp.entity.User;
 import com.klef.soa.sdp.repository.UserRepository;
 import com.klef.soa.sdp.security.JwtUtil;
@@ -25,7 +26,12 @@ public class UserServiceImpl implements UserService {
 	@Override
 	public User addUser(User user) {
 
-		user.setPassword(passwordEncoder.encode(user.getPassword()));
+		user.setPassword(
+				passwordEncoder.encode(user.getPassword()));
+
+		if (user.getRole() == null) {
+			user.setRole(Role.USER);
+		}
 
 		return userRepository.save(user);
 	}
@@ -33,7 +39,9 @@ public class UserServiceImpl implements UserService {
 	@Override
 	public User getUserById(Long id) {
 
-		return userRepository.findById(id).orElse(null);
+		return userRepository
+				.findById(id)
+				.orElse(null);
 	}
 
 	@Override
@@ -45,14 +53,18 @@ public class UserServiceImpl implements UserService {
 	@Override
 	public User updateUser(Long id, User user) {
 
-		User existingUser = userRepository.findById(id).orElse(null);
+		User existingUser =
+				userRepository.findById(id).orElse(null);
 
 		if (existingUser != null) {
 
 			existingUser.setName(user.getName());
 			existingUser.setEmail(user.getEmail());
 			existingUser.setContact(user.getContact());
-			existingUser.setRole(user.getRole());
+
+			if (user.getRole() != null) {
+				existingUser.setRole(user.getRole());
+			}
 
 			return userRepository.save(existingUser);
 		}
@@ -67,13 +79,23 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
-	public String loginUser(String email, String password) {
+	public String loginUser(
+			String email,
+			String password) {
 
-		User user = userRepository.findByEmail(email).orElse(null);
+		User user =
+				userRepository
+						.findByEmail(email)
+						.orElse(null);
 
-		if (user != null && passwordEncoder.matches(password, user.getPassword())) {
+		if (user != null
+				&& passwordEncoder.matches(
+						password,
+						user.getPassword())) {
 
-			return jwtUtil.generateToken(user.getEmail());
+			return jwtUtil.generateToken(
+					user.getEmail(),
+					user.getRole().name());
 		}
 
 		return null;
