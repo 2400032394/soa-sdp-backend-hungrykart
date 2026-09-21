@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import com.klef.soa.sdp.dto.MenuItem;
 import com.klef.soa.sdp.dto.Restaurant;
 
 @Service
@@ -24,13 +25,40 @@ public class SearchServiceImpl implements SearchService {
                 Restaurant[].class
         );
 
-        List<Restaurant> result = Arrays.stream(restaurants)
+        return Arrays.stream(restaurants)
                 .filter(r ->
+                    r.getName() != null &&
                     r.getName().toLowerCase().contains(keyword.toLowerCase())
-                    || r.getLocation().toLowerCase().contains(keyword.toLowerCase())
+                    ||
+                    r.getLocation() != null &&
+                    r.getLocation().toLowerCase().contains(keyword.toLowerCase())
                 )
                 .collect(Collectors.toList());
+    }
 
-        return result;
+    @Override
+    public List<MenuItem> searchMenu(String keyword) {
+
+        MenuItem[] menuItems = restTemplate.getForObject(
+                "http://MenuService/menu",
+                MenuItem[].class
+        );
+
+        System.out.println("Menu items received: "
+                + Arrays.toString(menuItems));
+
+        System.out.println("Keyword: " + keyword);
+
+        return Arrays.stream(menuItems)
+                .filter(m ->
+                    (m.getName() != null &&
+                     m.getName().toLowerCase()
+                      .contains(keyword.toLowerCase()))
+                    ||
+                    (m.getCategory() != null &&
+                     m.getCategory().toLowerCase()
+                      .contains(keyword.toLowerCase()))
+                )
+                .collect(Collectors.toList());
     }
 }
