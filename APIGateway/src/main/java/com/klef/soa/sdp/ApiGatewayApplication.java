@@ -10,6 +10,6 @@ public class ApiGatewayApplication {
 
 	public static void main(String[] args) {
 		SpringApplication.run(ApiGatewayApplication.class, args);
-		System.out.println("HungryKart API Gateway Started Successfully");
+		System.out.println("HungryKart API Gateway Running Successfully");
 	}
 }
