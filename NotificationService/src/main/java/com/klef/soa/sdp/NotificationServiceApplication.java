@@ -12,6 +12,6 @@ public class NotificationServiceApplication {
 				NotificationServiceApplication.class,
 				args);
 
-		System.out.println("HungryKart Notification Service Started Successfully");
+		System.out.println("HungryKart Notification is Running Successfully..");
 	}
 }
