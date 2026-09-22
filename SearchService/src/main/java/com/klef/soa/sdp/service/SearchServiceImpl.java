@@ -1,13 +1,13 @@
 package com.klef.soa.sdp.service;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 
+import com.klef.soa.sdp.client.MenuClient;
+import com.klef.soa.sdp.client.RestaurantClient;
 import com.klef.soa.sdp.dto.MenuItem;
 import com.klef.soa.sdp.dto.Restaurant;
 
@@ -15,41 +15,34 @@ import com.klef.soa.sdp.dto.Restaurant;
 public class SearchServiceImpl implements SearchService {
 
     @Autowired
-    private RestTemplate restTemplate;
+    private RestaurantClient restaurantClient;
+
+    @Autowired
+    private MenuClient menuClient;
 
     @Override
     public List<Restaurant> search(String keyword) {
 
-        Restaurant[] restaurants = restTemplate.getForObject(
-                "http://RestaurantService/restaurants",
-                Restaurant[].class
-        );
+        List<Restaurant> restaurants =
+                restaurantClient.getAllRestaurants();
 
-        return Arrays.stream(restaurants)
+        List<Restaurant> result = restaurants.stream()
                 .filter(r ->
-                    r.getName() != null &&
                     r.getName().toLowerCase().contains(keyword.toLowerCase())
-                    ||
-                    r.getLocation() != null &&
-                    r.getLocation().toLowerCase().contains(keyword.toLowerCase())
+                    || r.getLocation().toLowerCase().contains(keyword.toLowerCase())
                 )
                 .collect(Collectors.toList());
+
+        return result;
     }
 
     @Override
     public List<MenuItem> searchMenu(String keyword) {
 
-        MenuItem[] menuItems = restTemplate.getForObject(
-                "http://MenuService/menu",
-                MenuItem[].class
-        );
+        List<MenuItem> menuItems =
+                menuClient.getAllMenuItems();
 
-        System.out.println("Menu items received: "
-                + Arrays.toString(menuItems));
-
-        System.out.println("Keyword: " + keyword);
-
-        return Arrays.stream(menuItems)
+        return menuItems.stream()
                 .filter(m ->
                     (m.getName() != null &&
                      m.getName().toLowerCase()
