@@ -2,13 +2,19 @@ package com.klef.soa.sdp;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 
 @SpringBootApplication
-public class UserServiceApplication {
+@EnableDiscoveryClient
+public class UserServiceApplication
+{
+    public static void main(String[] args)
+    {
+        SpringApplication.run(
+                UserServiceApplication.class,
+                args);
 
-	public static void main(String[] args) {
-		SpringApplication.run(UserServiceApplication.class, args);
-		System.out.println("HungryKart User Service Started Successfully");
-	}
-
+        System.out.println(
+                "HungryKart User Service Started Successfully");
+    }
 }

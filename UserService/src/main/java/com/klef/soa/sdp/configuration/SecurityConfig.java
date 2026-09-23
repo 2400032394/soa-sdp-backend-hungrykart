@@ -1,66 +1,58 @@
 package com.klef.soa.sdp.configuration;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import com.klef.soa.sdp.security.JwtFilter;
 
 @Configuration
-public class SecurityConfig {
+@EnableWebSecurity
+@EnableMethodSecurity
+public class SecurityConfig
+{
+    @Bean
+    public PasswordEncoder passwordEncoder()
+    {
+        return new BCryptPasswordEncoder();
+    }
 
-	@Autowired
-	private JwtFilter jwtFilter;
+    @Bean
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            JwtFilter jwtFilter) throws Exception
+    {
+        http
+            .csrf(csrf -> csrf.disable())
 
-	@Bean
-	public BCryptPasswordEncoder passwordEncoder() {
-		return new BCryptPasswordEncoder();
-	}
+            .sessionManagement(session ->
+                session.sessionCreationPolicy(
+                    SessionCreationPolicy.STATELESS))
 
-	@Bean
-	public SecurityFilterChain securityFilterChain(HttpSecurity http)
-			throws Exception {
+            .authorizeHttpRequests(auth -> auth
 
-		http
-			.csrf(csrf -> csrf.disable())
+                .requestMatchers(
+                    "/user/add",
+                    "/user/login",
+                    "/swagger-ui/**",
+                    "/swagger-ui.html",
+                    "/v3/api-docs/**"
+                ).permitAll()
 
-			.sessionManagement(session ->
-				session.sessionCreationPolicy(
-					SessionCreationPolicy.STATELESS))
+                .anyRequest().authenticated()
+            )
 
-			.authorizeHttpRequests(auth -> auth
+            .addFilterBefore(
+                jwtFilter,
+                UsernamePasswordAuthenticationFilter.class);
 
-				.requestMatchers(
-					"/user/add",
-					"/user/login",
-					"/swagger-ui/**",
-					"/swagger-ui.html",
-					"/v3/api-docs/**"
-				).permitAll()
-
-				.requestMatchers(
-					"/user/displayall",
-					"/user/delete/**"
-				).hasRole("ADMIN")
-
-				.requestMatchers(
-					"/user/display/**",
-					"/user/update/**"
-				).hasAnyRole("USER", "ADMIN")
-
-				.anyRequest().authenticated()
-			)
-
-			.addFilterBefore(
-				jwtFilter,
-				UsernamePasswordAuthenticationFilter.class
-			);
-
-		return http.build();
-	}
+        return http.build();
+    }
 }

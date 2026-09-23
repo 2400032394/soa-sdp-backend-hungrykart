@@ -5,6 +5,8 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -14,111 +16,82 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.klef.soa.sdp.entity.User;
+import com.klef.soa.sdp.dto.LoginRequest;
+import com.klef.soa.sdp.dto.UserRequest;
+import com.klef.soa.sdp.dto.UserResponse;
 import com.klef.soa.sdp.service.UserService;
 
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import jakarta.validation.Valid;
 
 @RestController
+@Validated
 @RequestMapping("/user")
 @SecurityRequirement(name = "bearerAuth")
-public class UserController {
+public class UserController
+{
+    @Autowired
+    private UserService userService;
 
-	@Autowired
-	private UserService userService;
+    @GetMapping("/test")
+    public ResponseEntity<String> test()
+    {
+        return ResponseEntity.ok(
+                "HungryKart User Service is working");
+    }
 
-	@PostMapping("/add")
-	public ResponseEntity<User> addUser(@RequestBody User user) {
+    @PostMapping("/add")
+    public ResponseEntity<UserResponse> saveUser(
+            @Valid @RequestBody UserRequest request)
+    {
+        return new ResponseEntity<>(
+                userService.saveUser(request),
+                HttpStatus.CREATED);
+    }
 
-		User savedUser = userService.addUser(user);
+    @PostMapping("/login")
+    public ResponseEntity<UserResponse> userLogin(
+            @Valid @RequestBody LoginRequest request)
+    {
+        return ResponseEntity.ok(
+                userService.userLogin(request));
+    }
 
-		return new ResponseEntity<>(
-				savedUser,
-				HttpStatus.CREATED);
-	}
+    @PreAuthorize("hasAuthority('ROLE_ADMIN') or hasAuthority('ROLE_MANAGER')")
+    @GetMapping("/displayall")
+    public ResponseEntity<List<UserResponse>> getAllUsers()
+    {
+        return ResponseEntity.ok(
+                userService.getAllUsers());
+    }
 
-	@PostMapping("/login")
-	public ResponseEntity<String> loginUser(
-			@RequestBody User user) {
+    @PreAuthorize("hasAuthority('ROLE_ADMIN') or hasAuthority('ROLE_MANAGER') or hasAuthority('ROLE_USER')")
+    @GetMapping("/display/{id}")
+    public ResponseEntity<UserResponse> getUserById(
+            @PathVariable Long id)
+    {
+        return ResponseEntity.ok(
+                userService.getUserById(id));
+    }
 
-		String token = userService.loginUser(
-				user.getEmail(),
-				user.getPassword());
+    @PreAuthorize("hasAuthority('ROLE_ADMIN') or hasAuthority('ROLE_MANAGER') or hasAuthority('ROLE_USER')")
+    @PutMapping("/update/{id}")
+    public ResponseEntity<UserResponse> updateUser(
+            @PathVariable Long id,
+            @Valid @RequestBody UserRequest request)
+    {
+        return ResponseEntity.ok(
+                userService.updateUser(id, request));
+    }
 
-		if (token != null) {
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+    @DeleteMapping("/delete/{id}")
+    public ResponseEntity<String> deleteUser(
+            @PathVariable Long id)
+    {
+        userService.deleteUser(id);
 
-			return new ResponseEntity<>(
-					token,
-					HttpStatus.OK);
-		}
-
-		return new ResponseEntity<>(
-				"Invalid Email or Password",
-				HttpStatus.UNAUTHORIZED);
-	}
-
-	@GetMapping("/displayall")
-	public ResponseEntity<List<User>> getAllUsers() {
-
-		return new ResponseEntity<>(
-				userService.getAllUsers(),
-				HttpStatus.OK);
-	}
-
-	@GetMapping("/display/{id}")
-	public ResponseEntity<User> getUserById(
-			@PathVariable Long id) {
-
-		User user = userService.getUserById(id);
-
-		if (user != null) {
-
-			return new ResponseEntity<>(
-					user,
-					HttpStatus.OK);
-		}
-
-		return new ResponseEntity<>(
-				HttpStatus.NOT_FOUND);
-	}
-
-	@PutMapping("/update/{id}")
-	public ResponseEntity<User> updateUser(
-			@PathVariable Long id,
-			@RequestBody User user) {
-
-		User updatedUser =
-				userService.updateUser(id, user);
-
-		if (updatedUser != null) {
-
-			return new ResponseEntity<>(
-					updatedUser,
-					HttpStatus.OK);
-		}
-
-		return new ResponseEntity<>(
-				HttpStatus.NOT_FOUND);
-	}
-
-	@DeleteMapping("/delete/{id}")
-	public ResponseEntity<String> deleteUser(
-			@PathVariable Long id) {
-
-		User existingUser =
-				userService.getUserById(id);
-
-		if (existingUser != null) {
-
-			userService.deleteUser(id);
-
-			return new ResponseEntity<>(
-					"User Deleted Successfully",
-					HttpStatus.OK);
-		}
-
-		return new ResponseEntity<>(
-				"User Not Found",
-				HttpStatus.NOT_FOUND);
-	}
+        return ResponseEntity.ok(
+                "User deleted successfully.");
+    }
 }
