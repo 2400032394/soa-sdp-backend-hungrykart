@@ -33,6 +33,13 @@ public class UserController
     @Autowired
     private UserService userService;
 
+    @GetMapping("/")
+    public ResponseEntity<String> home()
+    {
+        return ResponseEntity.ok(
+                "HungryKart User Service is working");
+    }
+
     @GetMapping("/test")
     public ResponseEntity<String> test()
     {
