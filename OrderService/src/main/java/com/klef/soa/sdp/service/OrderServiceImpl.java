@@ -10,9 +10,11 @@ import org.springframework.cloud.client.circuitbreaker.CircuitBreakerFactory;
 import com.klef.soa.sdp.client.PaymentClient;
 import com.klef.soa.sdp.entity.Order;
 import com.klef.soa.sdp.repository.OrderRepository;
+import com.klef.soa.sdp.client.RestaurantClient;
 
 @Service
 public class OrderServiceImpl implements OrderService {
+	private final RestaurantClient restaurantClient;
 
     private final OrderRepository orderRepository;
 
@@ -23,11 +25,13 @@ public class OrderServiceImpl implements OrderService {
     public OrderServiceImpl(
             OrderRepository orderRepository,
             PaymentClient paymentClient,
-            CircuitBreakerFactory<?, ?> circuitBreakerFactory) {
+            CircuitBreakerFactory<?, ?> circuitBreakerFactory,
+            RestaurantClient restaurantClient) {
 
         this.orderRepository = orderRepository;
         this.paymentClient = paymentClient;
         this.circuitBreakerFactory = circuitBreakerFactory;
+        this.restaurantClient = restaurantClient;
     }
 
     // =========================
@@ -36,6 +40,17 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public Order createOrder(Order order) {
+
+        var restaurant = restaurantClient.getRestaurantById(
+                order.getRestaurantId());
+
+        if (restaurant == null) {
+            throw new RuntimeException("Restaurant not found");
+        }
+
+        if (!Boolean.TRUE.equals(restaurant.getAvailable())) {
+            throw new RuntimeException("Restaurant is not available");
+        }
 
         if (order.getOrderStatus() == null) {
             order.setOrderStatus("PLACED");
