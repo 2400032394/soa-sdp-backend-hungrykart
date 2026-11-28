@@ -94,7 +94,7 @@ public class UserServiceIntegrationTest
                 .content(loginRequest))
                 .andExpect(status().isUnauthorized());
 
-        System.out.println("Invalid Login Test Passed");
+        System.out.println("Invalid Login Test is Passed");
     }
 
     @Test
